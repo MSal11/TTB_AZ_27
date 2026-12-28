@@ -14,6 +14,7 @@
   --paper:#eef1f6; --card:#ffffff; --ink:#0f2a4a; --mute:#5b6b82; --line:#dde3ec;
   --hdr:#17365d; --accent:#1f4d8c; --green:#17365d; --green-ink:#ffffff;
   --pencil:#c8962e; --pencil-ink:#0f2a4a; --red:#b3261e; --warn:#8a5a00;
+  --btn:#17365d; --btn-ink:#ffffff; --fill:#dbe6f6; --fill-ink:#0f2a4a;
   --serif:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --sans:"Barlow","Helvetica Neue",Arial,sans-serif;
   box-sizing:border-box;
@@ -24,17 +25,23 @@
   :root:not([data-theme="light"]){
     --paper:#0b1424; --card:#13233b; --ink:#e8eef8; --mute:#93a4bd; --line:#24385a;
     --accent:#7fb0ef; --green:#6ea0e0; --green-ink:#0b1424; --pencil:#d6a53a; --red:#ff8a80; --warn:#e0b04a;
+    --btn:#7fb0ef; --btn-ink:#0b1424; --fill:#27466f; --fill-ink:#ffffff; --mute:#b4c2d8;
   }
 }
 :root[data-theme="dark"]{
   --paper:#0b1424; --card:#13233b; --ink:#e8eef8; --mute:#93a4bd; --line:#24385a;
   --accent:#7fb0ef; --green:#6ea0e0; --green-ink:#0b1424; --pencil:#d6a53a; --red:#ff8a80; --warn:#e0b04a;
+  --btn:#7fb0ef; --btn-ink:#0b1424; --fill:#27466f; --fill-ink:#ffffff; --mute:#b4c2d8;
 }
+:root[data-theme="light"]{color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:500 16px/1.35 var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:10}
-button,select{font:inherit;color:inherit}
+button,select,input{font:inherit;color:inherit}
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
 .wrap{--gut:clamp(14px,4vw,48px);max-width:1360px;margin:0 auto;padding:0 var(--gut) 56px}
 header.top{background:var(--hdr);color:#fff;margin:0 calc(var(--gut)*-1) 22px;padding:22px var(--gut) 0;border-bottom:3px solid var(--pencil);box-shadow:0 0 0 100vmax var(--hdr);clip-path:inset(0 -100vmax)}
 header.top .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -62,6 +69,9 @@ td.l,th.l{text-align:left}
 .board td.pl{font:700 24px var(--serif);text-align:left;text-transform:uppercase;letter-spacing:.01em}
 .board td.tot{font:700 22px var(--serif)}
 .board tr.lead td{background:color-mix(in srgb,var(--pencil) 16%,var(--card))}
+.board th.dg,.board td.dg{border-left:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
+.board thead tr.sub th{padding-top:2px;font-size:10px}
+.board th[colspan]{border-bottom:1px solid var(--line)}
 .thru{display:block;font-size:11px;color:var(--mute);line-height:1.1}
 .neg{color:var(--red)}
 .mute{color:var(--mute)}
@@ -83,7 +93,7 @@ td.l,th.l{text-align:left}
 .seed .sv{font:700 20px var(--serif);min-width:44px;text-align:right}
 .seg{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .seg button{flex:1;min-width:72px;padding:9px 6px;border:0;background:var(--card);border-radius:99px;font:600 17px/1 var(--serif);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
-.seg button[aria-pressed="true"]{background:var(--hdr);color:#fff;box-shadow:none}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);box-shadow:none}
 .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:0 0 14px}
 .chip{padding:10px 0;border:1px solid var(--line);background:var(--card);border-radius:8px;font:700 17px/1 var(--serif);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--pencil);color:#0f2a4a;border-color:var(--pencil)}
@@ -99,7 +109,7 @@ td.l,th.l{text-align:left}
 .step button{width:52px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:24px;font-weight:600;cursor:pointer;touch-action:manipulation}
 .step button.x{width:34px;font-size:16px;color:var(--mute)}
 .step .val{width:52px;text-align:center;font:700 30px var(--serif)}
-.btn{display:block;width:100%;padding:13px;background:var(--hdr);color:#fff;border:0;border-radius:99px;font:700 18px var(--serif);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;margin-top:14px}
+.btn{display:block;width:100%;padding:13px;background:var(--btn);color:var(--btn-ink);border:0;border-radius:99px;font:700 18px var(--serif);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;margin-top:14px}
 .sc{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;line-height:1}
 .sc.u1{border:2px solid var(--red);border-radius:50%;color:var(--red)}
 .sc.u2{border:2px solid var(--red);border-radius:50%;color:var(--red);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--red)}
@@ -189,8 +199,41 @@ select{padding:9px;border:1px solid var(--line);background:var(--card);border-ra
 .q{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;min-height:48px;border:1px solid var(--line);background:var(--paper);border-radius:10px;cursor:pointer;touch-action:manipulation}
 .q span{font:600 10px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .q b{font:700 20px/1.1 var(--serif)}
-.q.on{background:var(--hdr);border-color:var(--hdr)}
-.q.on span,.q.on b{color:#fff}
+.q.on{background:var(--btn);border-color:var(--btn)}
+.q.on span,.q.on b{color:var(--btn-ink)}
+.pchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.pc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:6px 0;border:2px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;touch-action:manipulation}
+.pc b{font:700 24px/1 var(--serif)}
+.pc small{font:600 12px/1.2 var(--sans);color:var(--mute)}
+.pc[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.pc[aria-pressed="true"] small{color:var(--btn-ink)}
+.phead{flex-wrap:wrap}
+.phead .ps{color:var(--mute);font-size:14px}
+.skh{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
+.skg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.skc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:6px 0;border:2px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.skc small{font:700 14px/1 var(--sans);color:var(--mute)}
+.skc b{font:700 28px/1 var(--serif);min-height:30px;display:flex;align-items:center}
+.skc.done{background:var(--fill);border-color:var(--fill)}
+.skc.done small{color:var(--fill-ink);opacity:.8}
+.skc.done b{color:var(--fill-ink)}
+.skc.done .sc.u1,.skc.done .sc.u2{color:var(--fill-ink);border-color:var(--fill-ink)}
+.skc.done .sc.u2{box-shadow:0 0 0 2px var(--fill),0 0 0 4px var(--fill-ink)}
+.skc.done .sc.o1{border-color:var(--fill-ink)}
+.skc.done .sc.o2{border-color:var(--fill-ink);box-shadow:0 0 0 2px var(--fill),0 0 0 4px var(--fill-ink)}
+.skc.sel{border-color:var(--pencil);box-shadow:0 0 0 3px var(--pencil)}
+.skc.sum{cursor:default;background:transparent;border-style:dashed}
+.skc.sum b{color:var(--ink)}
+.padbox{margin:16px 0 0}
+.padh{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}
+.padh .big{font:700 34px/1 var(--serif);text-transform:uppercase}
+.padh span:last-child{color:var(--mute);font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pb{min-height:60px;border:2px solid var(--btn);background:var(--card);color:var(--ink);border-radius:12px;font:700 30px/1 var(--serif);cursor:pointer;touch-action:manipulation}
+.pb:active{background:var(--btn);color:var(--btn-ink)}
+.pb.on{background:var(--btn);color:var(--btn-ink)}
+.padclr{display:block;width:100%;margin-top:10px;min-height:46px;border:2px solid var(--red);background:transparent;color:var(--red);border-radius:12px;font:700 16px var(--serif);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.padclr:disabled{opacity:.45;cursor:default}
 .q:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 .qo{min-width:0;width:100%;padding:6px 2px;min-height:48px;font-size:14px}
 .xbtn{margin-left:4px;padding:6px 12px;min-height:34px;border:1px solid var(--line);background:var(--paper);color:var(--red);border-radius:99px;font:700 14px var(--serif);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
@@ -281,7 +324,7 @@ function sanitize(o){
   return b;
 }
 
-var state=blank(),ui={tab:"board",day:"d1",hole:0,cardDay:"d1",mode:"player",pl:"BB",unlocked:false,cardView:"both"};
+var state=blank(),ui={tab:"board",day:"d1",hole:0,cardDay:"d1",pl:"BB",unlocked:false,cardView:"both"};
 var PKEY="az8-priv",VKEY="az8-view";
 var API="https://script.google.com/macros/s/AKfycbzRHttve5WMgNzEKpNK-a8yfRt_281OmddDsZdeguc_zCt0I65Elc5cmPVYOB6ycd1A/exec";
 var code="";
@@ -371,7 +414,8 @@ function $(id){return document.getElementById(id)}
 /* ---------- views ---------- */
 function vBoard(){
   var st=standings(),any=st.rows.some(function(r){return r.s.some(function(s){return s.thru})});
-  var h='<div class="bgrid"><section><h2>Quota standings, days 1 to 3</h2><div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th>Pos</th><th class="l">Player</th><th>Idx</th><th>D1</th><th>D2</th><th>D3</th><th>Total</th></tr></thead><tbody>';
+  var h='<div class="bgrid"><section><h2>Quota standings, days 1 to 3</h2>';
+  h+='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th>Pos</th><th class="l">Player</th><th>Idx</th><th>D1</th><th>D2</th><th>D3</th><th>Total</th></tr></thead><tbody>';
   st.rows.forEach(function(r){
     h+='<tr class="'+(r.rank===1&&any?"lead":"")+'"><td class="pos">'+r.rank+'</td><td class="pl">'+nm(r.id)+'</td><td class="mute">'+r.idx+'</td>';
     r.s.forEach(function(s){
@@ -381,6 +425,12 @@ function vBoard(){
     h+='<td class="tot '+cls(r.o)+'">'+(any?fpm(r.o):"\u2013")+'</td></tr>';
   });
   h+='</tbody></table></div></div><p class="note">Plus or minus against each player\u2019s quota. Bogey 1, par 2, birdie 4, eagle 8. Rounds in progress are measured against quota for holes played. Ties go to the lower index.</p>';
+  h+='<h2>Adjusted daily quota</h2><div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th class="l" rowspan="2">Player</th><th class="dg">Day 1</th><th class="dg" colspan="2">Day 2</th><th class="dg" colspan="2">Day 3</th></tr><tr class="sub"><th class="dg">Stock</th><th class="dg">Stock</th><th>Adj</th><th class="dg">Stock</th><th>Adj</th></tr></thead><tbody>';
+  st.rows.forEach(function(r){
+    var q=COURSE,a2=r1(q.d2.quota[r.id]+0.5*r.s[0].pm),a3=r1(q.d3.quota[r.id]+0.5*(r.s[0].pm+r.s[1].pm));
+    h+='<tr><td class="pl">'+nm(r.id)+'</td><td class="dg">'+q.d1.quota[r.id]+'</td><td class="dg mute">'+q.d2.quota[r.id]+'</td><td><b>'+a2+'</b></td><td class="dg mute">'+q.d3.quota[r.id]+'</td><td><b>'+a3+'</b></td></tr>';
+  });
+  h+='</tbody></table></div></div><p class="note">Adjusted quota is the stock quota plus half of the player\u2019s plus or minus from the earlier days. Day 1 is stock quota only.</p>';
   h+='</section><section><h2>Day 3 seeding</h2><div class="panel">';
   st.seed.forEach(function(r,i){var live=r.s[0].thru||r.s[1].thru;h+='<div class="seed'+(i===3?' cut':'')+'"><span class="sn">'+(i+1)+'</span><b>'+nm(r.id)+'</b><span class="tag">'+(i<4?'Championship':'Consolation')+'</span><span class="sv '+cls(r.k)+'">'+(live?fpm(r.k):"\u2013")+'</span></div>'});
   h+='</div><p class="note">Seeded on the 36-hole total after days 1 and 2. The top four play the last tee time on day 3.</p>';
@@ -405,52 +455,37 @@ function selDay(act,val){
   return '<select data-act="'+act+'" aria-label="Day">'+DAYS.map(function(d){return '<option value="'+d+'"'+(d===val?" selected":"")+'>'+META[d].n+", "+META[d].c+'</option>'}).join("")+'</select>';
 }
 function plProgress(d,p){var n=0;state.s[d][p].forEach(function(x){if(x!=null)n++});return n}
-function scoreTag(d,p,h){
-  var g=state.s[d][p][h];if(g==null)return '<span class="mute">\u2013</span>';
-  var par=COURSE[d].par[h];
-  return mark(g,par)+' <span class="mute">'+(d==="d4"?"net "+(g-strokes(p,h)):qpts(g,par)+" pts")+'</span>';
-}
-function quick(d,p,h){
-  var cur=state.s[d][p][h];
-  return '<div class="qk"><input class="qi" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-act="qin" data-p="'+p+'" data-h="'+h+'" value="'+(cur==null?"":cur)+'" placeholder="Score" aria-label="'+p+' hole '+(h+1)+' score"></div>';
-}
-function hrow(d,p,h,lead,meta){
-  return '<div class="hrow"><div class="hh"><span class="hn'+(String(lead).length>2?" long":"")+'">'+lead+'</span><span class="hi">'+meta+'</span><span class="hs">'+scoreTag(d,p,h)+(state.s[d][p][h]!=null?'<button class="xbtn" data-act="clr" data-p="'+p+'" data-h="'+h+'" aria-label="Clear '+nm(p)+' hole '+(h+1)+'">Clear</button>':'')+'</span></div>'+quick(d,p,h)+'</div>';
-}
 function vGate(){
   return '<div class="panel gate"><h3>Scorekeeper code</h3><p class="note" style="margin-top:0">Enter the code to add or change scores.</p><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Scorekeeper code" placeholder="Code"><button class="btn" data-act="unlock">Unlock</button><button class="lnk" data-act="exit" style="margin-top:12px">Cancel</button></div>';
 }
 function vEnter(){
   if(!ui.unlocked)return vGate();
-  var d=ui.day,c=COURSE[d],h=ui.hole,out='<div class="ctl">'+selDay("uiday",d);
-  out+='<div class="seg" style="margin:0"><button data-act="mode" data-m="player" aria-pressed="'+(ui.mode==="player")+'">By player</button><button data-act="mode" data-m="hole" aria-pressed="'+(ui.mode==="hole")+'">By hole</button></div>';
-  if(ui.mode==="player")out+='<select data-act="uipl" aria-label="Player">'+IDS.map(function(p){return '<option value="'+p+'"'+(p===ui.pl?" selected":"")+'>'+nm(p)+' ('+plProgress(d,p)+'/18)</option>'}).join("")+'</select>';
+  var d=ui.day,c=COURSE[d],out='<div class="ctl">'+selDay("uiday",d);
   out+='</div>';
   var r=ITIN.filter(function(x){return x.d===d})[0].round;
   out+='<div class="strip"><b>'+META[d].c+'</b><span>Par '+parOf(d)+'</span><span>'+r.yds+' yds</span><span>'+r.set+'</span><button class="lnk" data-act="notes">Course notes</button></div>';
   if(d==="d4")out+=vTeamSetup();
-  if(ui.mode==="player"){
+  {
     var p=ui.pl,prog=plProgress(d,p),tail;
     if(d==="d4"){var net=0;for(var m=0;m<18;m++){var x=netHole(p,m);if(x!=null)net+=x}tail=prog?"net "+net:""}
     else{var s=dayStat(d,p);tail=prog?s.pts+" pts, "+fpm(s.pm)+" vs quota":""}
-    out+='<div class="panel phead"><span class="pn">'+nm(p)+'</span>'+(d==="d4"?'':'<span class="pq"><b>'+c.quota[p]+'</b> quota</span>')+'<span>'+prog+' of 18 holes'+(tail?", "+tail:"")+'</span></div><div class="hgrid">';
-    for(var k=0;k<18;k++){
-      var st=d==="d4"?strokes(p,k):0;
-      out+=hrow(d,p,k,k+1,'Par '+c.par[k]+' \u00b7 '+c.yds[k]+' yds \u00b7 SI '+c.si[k]+(st?' \u00b7 gets '+st:''));
-    }
-    out+='</div><button class="btn" data-act="nextp">Next player</button>';
-  }else{
-    out+='<div class="chips">';
-    for(var i=0;i<18;i++){
-      var done=IDS.every(function(q){return state.s[d][q][i]!=null});
-      out+='<button class="chip'+(done?" done":"")+'" data-act="hole" data-h="'+i+'" aria-pressed="'+(i===h)+'">'+(i+1)+'</button>';
-    }
-    out+='</div><div class="holeinfo"><span class="big">Hole '+(h+1)+'</span><span>Par <b style="color:var(--ink)">'+c.par[h]+'</b></span><span>'+c.yds[h]+' yds</span><span>Stroke index '+c.si[h]+'</span></div><div class="hgrid" style="grid-template-rows:none;grid-auto-flow:row">';
-    IDS.forEach(function(q){
-      var st=d==="d4"?strokes(q,h):0;
-      out+=hrow(d,q,h,nm(q),d==="d4"?(st?"gets "+st+" stroke"+(st>1?"s":""):"no stroke"):"quota "+c.quota[q]);
+    out+='<div class="pchips">'+IDS.map(function(q){return '<button class="pc" data-act="pl" data-p="'+q+'" aria-pressed="'+(q===p)+'"><b>'+q+'</b><small>'+plProgress(d,q)+'/18</small></button>'}).join("")+'</div>';
+    out+='<div class="panel phead"><span class="pn">'+nm(p)+'</span>'+(d==="d4"?'':'<span class="pq"><b>'+c.quota[p]+'</b> quota</span>')+'<span class="ps">'+prog+' of 18 holes'+(tail?", "+tail:"")+'</span></div>';
+    var arr=state.s[d][p],sel=ui.hole;
+    [[0,9,"Front 9","Out"],[9,18,"Back 9","In"]].forEach(function(hv){
+      var tot=0,cnt=0;
+      out+='<div class="skh">'+hv[2]+'</div><div class="skg">';
+      for(var k=hv[0];k<hv[1];k++){
+        if(arr[k]!=null){tot+=arr[k];cnt++}
+        out+='<button class="skc'+(k===sel?' sel':'')+(arr[k]!=null?' done':'')+'" data-act="hole" data-h="'+k+'" aria-label="Hole '+(k+1)+(arr[k]!=null?', score '+arr[k]:', no score')+'"><small>'+(k+1)+'</small><b>'+(arr[k]!=null?mark(arr[k],c.par[k]):'')+'</b></button>';
+      }
+      out+='<div class="skc sum"><small>'+hv[3]+'</small><b>'+(cnt?tot:'')+'</b></div></div>';
     });
-    out+='</div><button class="btn" data-act="next">'+(h<17?"Next hole":"Back to hole 1")+'</button>';
+    var cur=arr[sel],stk=d==="d4"?strokes(p,sel):0;
+    out+='<div class="panel padbox"><div class="padh"><span class="big">Hole '+(sel+1)+'</span><span>Par '+c.par[sel]+(stk?' \u00b7 gets '+stk+' stroke'+(stk>1?'s':''):'')+'</span></div><div class="pad">';
+    for(var v=1;v<=12;v++)out+='<button class="pb'+(cur===v?' on':'')+'" data-act="pad" data-v="'+v+'">'+v+'</button>';
+    out+='</div><button class="padclr" data-act="clr" data-p="'+p+'" data-h="'+sel+'"'+(cur==null?' disabled':'')+'>Clear this hole</button></div>';
+    out+='<button class="btn" data-act="nextp">Next player</button>';
   }
   if(d!=="d4")out+=vContests(d);
   out+='<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="lnk" data-act="exit">Done</button><button class="lnk" data-act="lock">Lock scoring</button></div>';
@@ -730,6 +765,7 @@ function guard(){
   if(!ready){toast("Still connecting");return false}
   return true;
 }
+function firstOpen(d,p){var a=state.s[d][p];for(var k=0;k<18;k++)if(a[k]==null)return k;return 17}
 function setScore(d,p,h,v){state.s[d][p][h]=v;commit()}
 function tryUnlock(){
   var el=$("code"),v=el?el.value.trim():"";
@@ -745,10 +781,15 @@ document.addEventListener("click",function(e){
   var act=el.dataset.act;
   if(act==="tab"){ui.tab=el.dataset.t;render();window.scrollTo(0,0);return}
   if(act==="cview"){ui.cardView=el.dataset.m;render();return}
-  if(act==="mode"){ui.mode=el.dataset.m;render();return}
   if(act==="hole"){ui.hole=+el.dataset.h;render();return}
-  if(act==="next"){ui.hole=(ui.hole+1)%18;render();return}
-  if(act==="nextp"){ui.pl=IDS[(IDS.indexOf(ui.pl)+1)%IDS.length];render();window.scrollTo(0,0);return}
+  if(act==="nextp"){ui.pl=IDS[(IDS.indexOf(ui.pl)+1)%IDS.length];ui.hole=firstOpen(ui.day,ui.pl);render();window.scrollTo(0,0);return}
+  if(act==="pl"){ui.pl=el.dataset.p;ui.hole=firstOpen(ui.day,ui.pl);render();return}
+  if(act==="pad"){
+    if(!guard())return;
+    var ph=ui.hole;
+    if(ui.hole<17)ui.hole++;
+    setScore(ui.day,ui.pl,ph,+el.dataset.v);return;
+  }
   if(act==="notes"){ui.cardDay=ui.day;ui.tab="cards";render();window.scrollTo(0,0);return}
   if(act==="gotoday"){ui.tab="cards";ui.cardDay=el.dataset.d;render();window.scrollTo(0,0);return}
   if(act==="unlock"){tryUnlock();return}
@@ -769,18 +810,10 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.classList&&e.target.classList.contains("qi")){e.target.blur();return}if(e.key!=="Enter"||!e.target)return;if(e.target.id==="code")tryUnlock();if(e.target.id==="vcode")tryView()});
 document.addEventListener("change",function(e){
   var el=e.target;
-  if(el.dataset&&el.dataset.act==="qin"){
-    if(!guard()){render();return}
-    var t=el.value.trim(),n=parseInt(t,10);
-    if(t===""){setScore(ui.day,el.dataset.p,+el.dataset.h,null);return}
-    if(isNaN(n)||n<1||n>20){toast("Enter a score from 1 to 20");render();return}
-    setScore(ui.day,el.dataset.p,+el.dataset.h,n);return;
-  }
   if(el.tagName!=="SELECT")return;
   var a=el.dataset.act;
-  if(a==="uiday"){ui.day=el.value;ui.hole=0;render();return}
+  if(a==="uiday"){ui.day=el.value;ui.hole=firstOpen(ui.day,ui.pl);render();return}
   if(a==="cday"){ui.cardDay=el.value;render();return}
-  if(a==="uipl"){ui.pl=el.value;render();return}
   if(!guard()){render();return}
   if(a==="contest"){state.c[el.dataset.d][el.dataset.f]=el.value;commit()}
   if(a==="team"){state.teams[+el.dataset.t][+el.dataset.k]=el.value;commit()}
