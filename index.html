@@ -174,6 +174,8 @@ select{padding:9px;border:1px solid var(--line);background:var(--card);border-ra
 .strip .lnk{margin:0 0 0 auto;padding:6px 14px;font-size:14px}
 .phead{display:flex;align-items:baseline;gap:14px;margin:0 0 12px}
 .phead .pn{font:700 38px/1 var(--serif)}
+.phead .pq{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#777);white-space:nowrap}
+.phead .pq b{font:700 26px/1 var(--serif);color:var(--ink);margin-right:4px;text-transform:none;letter-spacing:0}
 .hgrid{display:grid;gap:10px;margin:0 0 4px}
 @media (min-width:1000px){.hgrid{grid-auto-flow:column;grid-template-rows:repeat(9,auto);grid-template-columns:1fr 1fr;column-gap:20px}}
 .hrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -213,6 +215,8 @@ select{padding:9px;border:1px solid var(--line);background:var(--card);border-ra
 .ghead h3{margin:0;font-size:22px;color:var(--accent)}
 .ghead span{color:var(--mute);font-size:14px}
 tr.trow td{background:color-mix(in srgb,var(--pencil) 14%,var(--card));font-weight:700}
+.card td.qc{font-weight:700;color:var(--mute);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.card th.sh,.card td.sh,.card td.sum{border-left:1px solid color-mix(in srgb,var(--mute) 45%,var(--line));border-right:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
 .card td.tl{font:700 14px var(--sans);color:var(--mute)}
 .card small.pt{display:block;font-size:11px;line-height:1;margin-top:3px;color:var(--mute);font-weight:600}
 .card td:first-child{white-space:nowrap}
@@ -428,8 +432,8 @@ function vEnter(){
   if(ui.mode==="player"){
     var p=ui.pl,prog=plProgress(d,p),tail;
     if(d==="d4"){var net=0;for(var m=0;m<18;m++){var x=netHole(p,m);if(x!=null)net+=x}tail=prog?"net "+net:""}
-    else{var s=dayStat(d,p);tail=prog?s.pts+" pts, "+fpm(s.pm)+" vs quota "+s.quota:"quota "+s.quota}
-    out+='<div class="panel phead"><span class="pn">'+nm(p)+'</span><span>'+prog+' of 18 holes'+(tail?", "+tail:"")+'</span></div><div class="hgrid">';
+    else{var s=dayStat(d,p);tail=prog?s.pts+" pts, "+fpm(s.pm)+" vs quota":""}
+    out+='<div class="panel phead"><span class="pn">'+nm(p)+'</span>'+(d==="d4"?'':'<span class="pq"><b>'+c.quota[p]+'</b> quota</span>')+'<span>'+prog+' of 18 holes'+(tail?", "+tail:"")+'</span></div><div class="hgrid">';
     for(var k=0;k<18;k++){
       var st=d==="d4"?strokes(p,k):0;
       out+=hrow(d,p,k,k+1,'Par '+c.par[k]+' \u00b7 '+c.yds[k]+' yds \u00b7 SI '+c.si[k]+(st?' \u00b7 gets '+st:''));
@@ -513,15 +517,15 @@ function sumHtml(gs,ps,cnt){
   return gs;
 }
 function cardTable(d,rows){
-  var c=COURSE[d],hd='<tr><th>Hole</th>',pr='<tr class="meta"><th>Par</th>',si='<tr class="meta"><th>SI</th>',i;
+  var c=COURSE[d],q4=d!=="d4",hd='<tr><th>Hole</th>'+(q4?'<th class="qh">Quota</th>':''),pr='<tr class="meta"><th>Par</th>'+(q4?'<td></td>':''),si='<tr class="meta"><th>SI</th>'+(q4?'<td></td>':''),i;
   function sumPar(a,b){var s=0;for(var k=a;k<b;k++)s+=c.par[k];return s}
   for(i=0;i<18;i++){
     hd+='<th>'+(i+1)+'</th>';pr+='<td>'+c.par[i]+'</td>';si+='<td>'+c.si[i]+'</td>';
-    if(i===8){hd+='<th>Out</th>';pr+='<td>'+sumPar(0,9)+'</td>';si+='<td></td>'}
-    if(i===17){hd+='<th>In</th><th>Tot</th>';pr+='<td>'+sumPar(9,18)+'</td><td>'+sumPar(0,18)+'</td>';si+='<td></td><td></td>'}
+    if(i===8){hd+='<th class="sh">Out</th>';pr+='<td class="sh">'+sumPar(0,9)+'</td>';si+='<td class="sh"></td>'}
+    if(i===17){hd+='<th class="sh">In</th><th class="sh">Tot</th>';pr+='<td class="sh">'+sumPar(9,18)+'</td><td class="sh">'+sumPar(0,18)+'</td>';si+='<td class="sh"></td><td class="sh"></td>'}
   }
-  if(d==="d4"){hd+='<th>CH</th><th>Net</th>'}else{hd+='<th>Pts</th><th>+/\u2212</th>'}
-  pr+='<td></td><td></td>';si+='<td></td><td></td>';
+  if(d==="d4"){hd+='<th>CH</th><th class="sh">Net</th>'}else{hd+='<th class="sh">Pts</th><th class="sh">+/\u2212</th>'}
+  pr+=d==="d4"?'<td></td><td class="sh"></td>':'<td class="sh"></td><td class="sh"></td>';si+=d==="d4"?'<td></td><td class="sh"></td>':'<td class="sh"></td><td class="sh"></td>';
   var h='<div class="scroll"><table class="card"><thead>'+hd+'</tr>'+pr+'</tr>'+si+'</tr></thead><tbody>';
   rows.forEach(function(r){
     var o=0,n=0,oc=0,nc=0,k,row;
@@ -535,7 +539,7 @@ function cardTable(d,rows){
       }
       h+=row+'<td class="tl">better ball</td><td class="sum">'+(oc+nc?o+n:"")+'</td></tr>';return;
     }
-    var p=r.id,a=state.s[d][p],po=0,pn=0;row='<tr><td>'+nm(p)+'</td>';
+    var p=r.id,a=state.s[d][p],po=0,pn=0;row='<tr><td>'+nm(p)+'</td>'+(d!=="d4"?'<td class="qc">'+c.quota[p]+'</td>':'');
     for(k=0;k<18;k++){
       var pv=a[k]==null?null:(d==="d4"?a[k]-strokes(p,k):qpts(a[k],c.par[k]));
       row+='<td>'+cellHtml(a[k],c.par[k],pv)+'</td>';
