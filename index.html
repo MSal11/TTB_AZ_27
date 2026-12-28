@@ -181,7 +181,9 @@ select{padding:9px;border:1px solid var(--line);background:var(--card);border-ra
 .hn{font:700 28px/1 var(--serif);min-width:34px}
 .hi{flex:1;font-size:13px;color:var(--mute)}
 .hs{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.qk{display:grid;grid-template-columns:repeat(5,1fr) 74px;gap:6px}
+.qk{display:block}
+.qi{width:100%;min-height:48px;padding:6px 10px;font:700 22px var(--serif);text-align:center;border:1px solid var(--line);background:var(--paper);border-radius:10px}
+.qi:focus{outline:3px solid var(--pencil);outline-offset:2px}
 .q{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;min-height:48px;border:1px solid var(--line);background:var(--paper);border-radius:10px;cursor:pointer;touch-action:manipulation}
 .q span{font:600 10px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .q b{font:700 20px/1.1 var(--serif)}
@@ -405,15 +407,8 @@ function scoreTag(d,p,h){
   return mark(g,par)+' <span class="mute">'+(d==="d4"?"net "+(g-strokes(p,h)):qpts(g,par)+" pts")+'</span>';
 }
 function quick(d,p,h){
-  var par=COURSE[d].par[h],cur=state.s[d][p][h];
-  var opts=[["Eagle",par-2],["Birdie",par-1],["Par",par],["Bogey",par+1],["Double",par+2]];
-  var vals=opts.map(function(o){return o[1]}),b='<div class="qk">';
-  opts.forEach(function(o){
-    b+='<button class="q'+(cur===o[1]?" on":"")+'" data-act="q" data-p="'+p+'" data-h="'+h+'" data-v="'+o[1]+'" aria-label="'+p+' hole '+(h+1)+' '+o[0]+' '+o[1]+'"><span>'+o[0]+'</span><b>'+o[1]+'</b></button>';
-  });
-  b+='<select class="qo" data-act="qother" data-p="'+p+'" data-h="'+h+'" aria-label="'+p+' hole '+(h+1)+' other score"><option value="">Other</option>';
-  for(var n=1;n<=12;n++)b+='<option value="'+n+'"'+(cur===n&&vals.indexOf(n)<0?" selected":"")+'>'+n+'</option>';
-  return b+'<option value="x">Clear</option></select></div>';
+  var cur=state.s[d][p][h];
+  return '<div class="qk"><input class="qi" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-act="qin" data-p="'+p+'" data-h="'+h+'" value="'+(cur==null?"":cur)+'" placeholder="Score" aria-label="'+p+' hole '+(h+1)+' score"></div>';
 }
 function hrow(d,p,h,lead,meta){
   return '<div class="hrow"><div class="hh"><span class="hn'+(String(lead).length>2?" long":"")+'">'+lead+'</span><span class="hi">'+meta+'</span><span class="hs">'+scoreTag(d,p,h)+(state.s[d][p][h]!=null?'<button class="xbtn" data-act="clr" data-p="'+p+'" data-h="'+h+'" aria-label="Clear '+nm(p)+' hole '+(h+1)+'">Clear</button>':'')+'</span></div>'+quick(d,p,h)+'</div>';
@@ -767,18 +762,22 @@ document.addEventListener("click",function(e){
     setScore(ui.day,p,h,state.s[ui.day][p][h]===v?null:v);
   }
 });
-document.addEventListener("keydown",function(e){if(e.key!=="Enter"||!e.target)return;if(e.target.id==="code")tryUnlock();if(e.target.id==="vcode")tryView()});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.classList&&e.target.classList.contains("qi")){e.target.blur();return}if(e.key!=="Enter"||!e.target)return;if(e.target.id==="code")tryUnlock();if(e.target.id==="vcode")tryView()});
 document.addEventListener("change",function(e){
-  var el=e.target;if(el.tagName!=="SELECT")return;
+  var el=e.target;
+  if(el.dataset&&el.dataset.act==="qin"){
+    if(!guard()){render();return}
+    var t=el.value.trim(),n=parseInt(t,10);
+    if(t===""){setScore(ui.day,el.dataset.p,+el.dataset.h,null);return}
+    if(isNaN(n)||n<1||n>20){toast("Enter a score from 1 to 20");render();return}
+    setScore(ui.day,el.dataset.p,+el.dataset.h,n);return;
+  }
+  if(el.tagName!=="SELECT")return;
   var a=el.dataset.act;
   if(a==="uiday"){ui.day=el.value;ui.hole=0;render();return}
   if(a==="cday"){ui.cardDay=el.value;render();return}
   if(a==="uipl"){ui.pl=el.value;render();return}
   if(!guard()){render();return}
-  if(a==="qother"){
-    if(el.value===""){return}
-    setScore(ui.day,el.dataset.p,+el.dataset.h,el.value==="x"?null:+el.value);return;
-  }
   if(a==="contest"){state.c[el.dataset.d][el.dataset.f]=el.value;commit()}
   if(a==="team"){state.teams[+el.dataset.t][+el.dataset.k]=el.value;commit()}
 });
