@@ -69,9 +69,14 @@ td.l,th.l{text-align:left}
 .board td.pl{font:700 24px var(--serif);text-align:left;text-transform:uppercase;letter-spacing:.01em}
 .board td.tot{font:700 22px var(--serif)}
 .board tr.lead td{background:color-mix(in srgb,var(--pencil) 16%,var(--card))}
+.board td.win{background:color-mix(in srgb,#2e9e5b 30%,var(--card));font-weight:700}
 .board th.dg,.board td.dg{border-left:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
 .board thead tr.sub th{padding-top:2px;font-size:10px}
 .board th[colspan]{border-bottom:1px solid var(--line)}
+.trs{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-.1em;font-size:.72em}
+.tr{display:inline-flex;width:1em;height:1em}
+.tr.half{width:.5em;overflow:hidden}
+.tr.half svg{flex:none}
 .thru{display:block;font-size:11px;color:var(--mute);line-height:1.1}
 .neg{color:var(--red)}
 .mute{color:var(--mute)}
@@ -289,6 +294,16 @@ var IDS=PLAYERS.map(function(p){return p[0]});
 var NAMES={};
 var ITIN=[];
 function nm(i){return NAMES[i]||i}
+var TROPHIES={PM:1.5,BB:1,DR:1};
+var TSVG='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#e0a82e" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#8a5a00" stroke-width="1.5" stroke-linecap="round"/><path d="M12 13v4M10 17h4v4h-4zM8 21h8" fill="#e0a82e" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+function trophies(i){
+  var n=TROPHIES[i]||0;if(!n)return "";
+  var h='<span class="trs" title="'+n+' tournament title'+(n===1?'':'s')+'" role="img" aria-label="'+n+' trophies">';
+  for(var k=0;k<Math.floor(n);k++)h+='<span class="tr">'+TSVG+'</span>';
+  if(n%1)h+='<span class="tr half">'+TSVG+'</span>';
+  return h+'</span>';
+}
+function nmt(i){return nm(i)+trophies(i)}
 var IDX={};PLAYERS.forEach(function(p){IDX[p[0]]=p[1]});
 var DAYS=["d1","d2","d3","d4"];
 var COURSE={"d1":{"yds":[390,342,170,374,530,371,365,156,497,406,142,302,492,304,383,330,152,495],"si":[7,13,17,9,1,3,15,11,5,2,18,16,10,14,6,12,8,4],"par":[4,4,3,4,5,4,4,3,5,4,3,4,5,4,4,4,3,5],"quota":{"BB":32,"BH":31,"DR":30,"PA":29,"CA":29,"PM":27,"DF":27,"CL":17}},
@@ -358,11 +373,15 @@ function dayQuota(d,p){
   var adj=0;pr.forEach(function(x){adj+=dayStat(x,p).pm});
   return r1(q+0.5*adj);
 }
+function adjPm(d,p){
+  var s=dayStat(d,p);if(!s.thru)return 0;
+  var q=dayQuota(d,p);return r1(s.pts-(s.thru===18?q:q*s.thru/18));
+}
 function qtxt(d,p){return quotaShown(d)?String(dayQuota(d,p)):"\u2013"}
 function dayStat(d,p){
   var c=COURSE[d],a=state.s[d][p],thru=0,pts=0,gross=0;
   for(var h=0;h<18;h++)if(a[h]!=null){thru++;pts+=qpts(a[h],c.par[h]);gross+=a[h]}
-  var q=dayQuota(d,p),pm=0;
+  var q=c.quota[p],pm=0;
   if(thru>0)pm=r1(pts-(thru===18?q:q*thru/18));
   return {thru:thru,pts:pts,gross:gross,quota:q,pm:pm};
 }
@@ -393,8 +412,8 @@ function teamStat(t){
 }
 function leaders(d,key){
   var best=null,ids=[];
-  PLAYERS.forEach(function(pl){var s=dayStat(d,pl[0]);if(!s.thru)return;
-    if(best===null||s.pm>best){best=s.pm;ids=[pl[0]]}else if(s.pm===best)ids.push(pl[0])});
+  PLAYERS.forEach(function(pl){var s=dayStat(d,pl[0]);if(!s.thru)return;var m=adjPm(d,pl[0]);
+    if(best===null||m>best){best=m;ids=[pl[0]]}else if(m===best)ids.push(pl[0])});
   return ids;
 }
 function money(){
@@ -426,26 +445,31 @@ function vBoard(){
   var st=standings(),any=st.rows.some(function(r){return r.s.some(function(s){return s.thru})});
   var h='<div class="bgrid"><section><h2>Quota standings, days 1 to 3</h2>';
   h+='<div class="seg" role="group" aria-label="Daily columns show">'+[["pm","Quota points"],["pts","Points earned"],["gross","Gross"]].map(function(o){return '<button data-act="bcolb" data-m="'+o[0]+'" aria-pressed="'+(ui.boardCol===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
-  h+='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th>Pos</th><th class="l">Player</th><th>Idx</th><th>D1</th><th>D2</th><th>D3</th><th>Total</th></tr></thead><tbody>';
+  h+='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th>Pos</th><th class="l">Player</th><th>Idx</th><th>D1</th><th>D2</th><th>D3</th>'+(ui.boardCol==="pts"?'<th>Points</th>':'')+'<th>Total</th></tr></thead><tbody>';
   st.rows.forEach(function(r){
-    h+='<tr class="'+(r.rank===1&&any?"lead":"")+'"><td class="pos">'+r.rank+'</td><td class="pl">'+nm(r.id)+'</td><td class="mute">'+r.idx+'</td>';
+    h+='<tr class="'+(r.rank===1&&any?"lead":"")+'"><td class="pos">'+r.rank+'</td><td class="pl">'+nmt(r.id)+'</td><td class="mute">'+r.idx+'</td>';
     r.s.forEach(function(s){
       if(!s.thru)h+='<td class="mute">\u2013</td>';
       else h+='<td class="'+(ui.boardCol==="pm"?cls(s.pm):"")+'">'+(ui.boardCol==="pts"?s.pts:ui.boardCol==="gross"?s.gross:fpm(s.pm))+(s.thru<18?'<span class="thru">thru '+s.thru+'</span>':'')+'</td>';
     });
+    if(ui.boardCol==="pts")h+='<td class="tot">'+(any?r.s[0].pts+r.s[1].pts+r.s[2].pts:"\u2013")+'</td>';
     h+='<td class="tot '+cls(r.o)+'">'+(any?fpm(r.o):"\u2013")+'</td></tr>';
   });
-  h+='</tbody></table></div></div><p class="note">The total is always plus or minus against each player\u2019s quota. Bogey 1, par 2, birdie 4, eagle 8. Rounds in progress are measured against quota for holes played. Ties go to the lower index.</p>';
+  h+='</tbody></table></div></div><p class="note">The total is always plus or minus against each player\u2019s quota, and the ranking follows it. On Points earned, an extra Points column sums the three days. Bogey 1, par 2, birdie 4, eagle 8. Rounds in progress are measured against quota for holes played. Ties go to the lower index.</p>';
   h+='<h2>Daily quota</h2><div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th class="l" rowspan="2">Player</th><th class="dg" colspan="2">Day 1</th><th class="dg" colspan="2">Day 2</th><th class="dg" colspan="2">Day 3</th></tr><tr class="sub">'+["d1","d2","d3"].map(function(){return '<th class="dg">Quota</th><th>Points</th>'}).join("")+'</tr></thead><tbody>';
+  var lead={d1:leaders("d1"),d2:leaders("d2"),d3:leaders("d3")};
   st.rows.forEach(function(r){
-    h+='<tr><td class="pl">'+nm(r.id)+'</td>'+["d1","d2","d3"].map(function(d,i){var t=qtxt(d,r.id),sd=r.s[i];return '<td class="dg'+(t==="\u2013"?' mute':'')+'"><b>'+t+'</b></td><td'+(sd.thru?'':' class="mute"')+'>'+(sd.thru?sd.pts+(sd.thru<18?'<span class="thru">thru '+sd.thru+'</span>':''):"\u2013")+'</td>'}).join("")+'</tr>';
+    h+='<tr><td class="pl">'+nmt(r.id)+'</td>'+["d1","d2","d3"].map(function(d,i){var t=qtxt(d,r.id),sd=r.s[i],w=lead[d].indexOf(r.id)>=0&&t!=="\u2013"?" win":"";return '<td class="dg'+w+(t==="\u2013"?' mute':'')+'"><b>'+t+'</b></td><td'+(w||!sd.thru?' class="'+(w?'win':'')+(sd.thru?'':' mute')+'"':'')+'>'+(sd.thru?sd.pts+(sd.thru<18?'<span class="thru">thru '+sd.thru+'</span>':''):"\u2013")+'</td>'}).join("")+'</tr>';
   });
-  h+='</tbody></table></div></div><p class="note">Day 1 is the stock quota. Days 2 and 3 are the stock quota plus half of the player\u2019s plus or minus from the earlier days, and show once the prior day is complete. The adjusted number is the quota used for scoring. Points are the quota points earned that day.</p>';
+  h+='</tbody></table></div></div><p class="note">Day 1 is the stock quota. Days 2 and 3 are the stock quota plus half of the player\u2019s plus or minus from the earlier days, and show once the prior day is complete. The green cells mark each day\u2019s leader on the adjusted quota. This is a separate pool that decides the $100 daily winner. It does not change the quota used in the standings above. Points are the quota points earned that day.</p>';
   h+='</section><section><h2>Day 3 seeding</h2><div class="panel">';
-  st.seed.forEach(function(r,i){var live=r.s[0].thru||r.s[1].thru;h+='<div class="seed'+(i===3?' cut':'')+'"><span class="sn">'+(i+1)+'</span><b>'+nm(r.id)+'</b><span class="tag">'+(i<4?'Championship':'Consolation')+'</span><span class="sv '+cls(r.k)+'">'+(live?fpm(r.k):"\u2013")+'</span></div>'});
+  st.seed.forEach(function(r,i){var live=r.s[0].thru||r.s[1].thru;h+='<div class="seed'+(i===3?' cut':'')+'"><span class="sn">'+(i+1)+'</span><b>'+nmt(r.id)+'</b><span class="tag">'+(i<4?'Championship':'Consolation')+'</span><span class="sv '+cls(r.k)+'">'+(live?fpm(r.k):"\u2013")+'</span></div>'});
   h+='</div><p class="note">Seeded on the 36-hole total after days 1 and 2. The top four play the last tee time on day 3.</p>';
   h+='<h2>Day 4, better ball at the Phoenician</h2>'+vTeamsTable();
   return h+'</section></div>';
+}
+function vHistory(){
+  return '<h2>Tournament history</h2><div class="panel"><p class="empty" style="margin:0">Past champions, records and trophy counts are coming soon.</p></div>';
 }
 function vTeamsTable(){
   var h='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table><thead><tr><th class="l">Team</th><th>Front</th><th>Back</th><th>Net</th><th>To par</th><th>Gross</th></tr></thead><tbody>';
@@ -480,7 +504,7 @@ function vEnter(){
     if(d==="d4"){var net=0;for(var m=0;m<18;m++){var x=netHole(p,m);if(x!=null)net+=x}tail=prog?"net "+net:""}
     else{var s=dayStat(d,p);tail=prog?s.pts+" pts, "+fpm(s.pm)+" vs quota":""}
     out+='<div class="pchips">'+IDS.map(function(q){return '<button class="pc" data-act="pl" data-p="'+q+'" aria-pressed="'+(q===p)+'"><b>'+q+'</b><small>'+plProgress(d,q)+'/18</small></button>'}).join("")+'</div>';
-    out+='<div class="panel phead"><span class="pn">'+nm(p)+'</span>'+(d==="d4"?'':'<span class="pq"><b>'+qtxt(d,p)+'</b> quota</span>')+'<span class="ps">'+prog+' of 18 holes'+(tail?", "+tail:"")+'</span></div>';
+    out+='<div class="panel phead"><span class="pn">'+nmt(p)+'</span>'+(d==="d4"?'':'<span class="pq"><b>'+c.quota[p]+'</b> quota</span>')+'<span class="ps">'+prog+' of 18 holes'+(tail?", "+tail:"")+'</span></div>';
     var arr=state.s[d][p],sel=ui.hole;
     [[0,9,"Front 9","Out"],[9,18,"Back 9","In"]].forEach(function(hv){
       var tot=0,cnt=0;
@@ -584,7 +608,7 @@ function cardTable(d,rows){
       }
       h+=row+'<td class="tl">better ball</td><td class="sum">'+(oc+nc?o+n:"")+'</td></tr>';return;
     }
-    var p=r.id,a=state.s[d][p],po=0,pn=0;row='<tr><td>'+nm(p)+'</td>'+(d!=="d4"?'<td class="qc">'+qtxt(d,p)+'</td>':'');
+    var p=r.id,a=state.s[d][p],po=0,pn=0;row='<tr><td>'+nmt(p)+'</td>'+(d!=="d4"?'<td class="qc">'+c.quota[p]+'</td>':'');
     for(k=0;k<18;k++){
       var pv=a[k]==null?null:(d==="d4"?a[k]-strokes(p,k):qpts(a[k],c.par[k]));
       row+='<td>'+cellHtml(a[k],c.par[k],pv)+'</td>';
@@ -618,7 +642,7 @@ function vCards(){
     else g.ids.forEach(function(p){rows.push({id:p})});
     out+=cardTable(d,rows);
   });
-  out+='<p class="note">Circles are under par, squares are over par. '+(d==="d4"?"Net is gross less handicap strokes by stroke index, and the shaded row is each team\u2019s better ball.":"Quota is "+IDS.map(function(p){return nm(p)+" "+qtxt(d,p)}).join(", ")+".")+(d==="d3"?" Groups follow the 36-hole seeding and stay provisional until day 2 is done.":"")+'</p>';
+  out+='<p class="note">Circles are under par, squares are over par. '+(d==="d4"?"Net is gross less handicap strokes by stroke index, and the shaded row is each team\u2019s better ball.":"Quota is "+IDS.map(function(p){return nm(p)+" "+COURSE[d].quota[p]}).join(", ")+".")+(d==="d3"?" Groups follow the 36-hole seeding and stay provisional until day 2 is done.":"")+'</p>';
   return out;
 }
 function vMoney(){
@@ -647,8 +671,8 @@ function vMoney(){
 }
 
 /* ---------- render ---------- */
-var TITLES={board:"Team Standings",enter:"Digital Scoresheet",cards:"Scorecards",money:"Money",plan:"Itinerary"};
-var TABS=[["board","Board"],["cards","Cards"],["money","Money"],["plan","Itinerary"]];
+var TITLES={history:"History",board:"Team Standings",enter:"Digital Scoresheet",cards:"Scorecards",money:"Money",plan:"Itinerary"};
+var TABS=[["board","Board"],["cards","Cards"],["money","Money"],["history","History"],["plan","Itinerary"]];
 function vPlan(){
   var h='<h2>Golf for the 4th annual TTB</h2><div class="itin">';
   ITIN.forEach(function(x){
@@ -686,7 +710,7 @@ function render(){
   $("ttl").textContent=TITLES[ui.tab];
   $("flagbtn").classList.toggle("on",ui.tab==="enter");
   $("tabs").innerHTML=TABS.map(function(t){return '<button role="tab" data-act="tab" data-t="'+t[0]+'" aria-selected="'+(ui.tab===t[0])+'">'+t[1]+'</button>'}).join("");
-  var v=ui.tab==="board"?vBoard():ui.tab==="enter"?vEnter():ui.tab==="cards"?vCards():ui.tab==="plan"?vPlan():vMoney();
+  var v=ui.tab==="board"?vBoard():ui.tab==="enter"?vEnter():ui.tab==="cards"?vCards():ui.tab==="plan"?vPlan():ui.tab==="history"?vHistory():vMoney();
   $("view").innerHTML=v;
   var b="";
   if(syncMode==="offline")b='<div class="banner">Can\u2019t reach the score server. Showing the last scores saved on this device.</div>';
