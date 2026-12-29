@@ -73,6 +73,9 @@ td.l,th.l{text-align:left}
 .board th.dg,.board td.dg{border-left:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
 .board thead tr.sub th{padding-top:2px;font-size:10px}
 .board th[colspan]{border-bottom:1px solid var(--line)}
+.ghost{display:none}
+.seedp{display:flex;flex-direction:column}
+.seedp .seed{flex:1}
 .trs{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-.1em;font-size:.72em}
 .tr{display:inline-flex;width:1em;height:1em}
 .tr.half{width:.5em;overflow:hidden}
@@ -84,7 +87,17 @@ td.l,th.l{text-align:left}
 @media (max-width:480px){.two{grid-template-columns:1fr}}
 .bgrid,.egrid{display:block}
 @media (min-width:1000px){
-  .bgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+  .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:0;align-items:stretch}
+  .bgrid>section{display:grid;grid-template-rows:subgrid}
+  .bgrid .s1{grid-column:1;grid-row:1/span 4}
+  .bgrid .s3{grid-column:2;grid-row:1/span 4}
+  .bgrid .s2{grid-column:1;grid-row:5/span 3}
+  .bgrid .s4{grid-column:2;grid-row:5/span 3}
+  .bgrid .ghost{display:flex;visibility:hidden}
+  .bgrid .s1>.panel{display:flex}
+  .bgrid .s1>.panel>.scroll{flex:1}
+  .bgrid .s1 table{height:100%}
+  .bgrid .s4>.panel{align-self:start}
   .egrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
   .prow{padding:14px 0}
   .card th,.card td{min-width:44px;padding:10px 6px}
@@ -443,7 +456,7 @@ function $(id){return document.getElementById(id)}
 /* ---------- views ---------- */
 function vBoard(){
   var st=standings(),any=st.rows.some(function(r){return r.s.some(function(s){return s.thru})});
-  var h='<div class="bgrid"><section><h2>Quota standings, days 1 to 3</h2>';
+  var h='<div class="bgrid"><section class="s1"><h2>Quota standings, days 1 to 3</h2>';
   h+='<div class="seg" role="group" aria-label="Daily columns show">'+[["pm","Quota points"],["pts","Points earned"],["gross","Gross"]].map(function(o){return '<button data-act="bcolb" data-m="'+o[0]+'" aria-pressed="'+(ui.boardCol===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
   h+='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th>Pos</th><th class="l">Player</th><th>Idx</th><th>D1</th><th>D2</th><th>D3</th>'+(ui.boardCol==="pts"?'<th>Points</th>':'')+'<th>Total</th></tr></thead><tbody>';
   st.rows.forEach(function(r){
@@ -456,16 +469,16 @@ function vBoard(){
     h+='<td class="tot '+cls(r.o)+'">'+(any?fpm(r.o):"\u2013")+'</td></tr>';
   });
   h+='</tbody></table></div></div><p class="note">The total is always plus or minus against each player\u2019s quota, and the ranking follows it. On Points earned, an extra Points column sums the three days. Bogey 1, par 2, birdie 4, eagle 8. Rounds in progress are measured against quota for holes played. Ties go to the lower index.</p>';
-  h+='<h2>Daily quota</h2><div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th class="l" rowspan="2">Player</th><th class="dg" colspan="2">Day 1</th><th class="dg" colspan="2">Day 2</th><th class="dg" colspan="2">Day 3</th></tr><tr class="sub">'+["d1","d2","d3"].map(function(){return '<th class="dg">Quota</th><th>Points</th>'}).join("")+'</tr></thead><tbody>';
+  h+='</section><section class="s2"><h2>Daily quota</h2><div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table class="board"><thead><tr><th class="l" rowspan="2">Player</th><th class="dg" colspan="2">Day 1</th><th class="dg" colspan="2">Day 2</th><th class="dg" colspan="2">Day 3</th></tr><tr class="sub">'+["d1","d2","d3"].map(function(){return '<th class="dg">Quota</th><th>Points</th>'}).join("")+'</tr></thead><tbody>';
   var lead={d1:leaders("d1"),d2:leaders("d2"),d3:leaders("d3")};
   st.rows.forEach(function(r){
     h+='<tr><td class="pl">'+nmt(r.id)+'</td>'+["d1","d2","d3"].map(function(d,i){var t=qtxt(d,r.id),sd=r.s[i],w=lead[d].indexOf(r.id)>=0&&t!=="\u2013"?" win":"";return '<td class="dg'+w+(t==="\u2013"?' mute':'')+'"><b>'+t+'</b></td><td'+(w||!sd.thru?' class="'+(w?'win':'')+(sd.thru?'':' mute')+'"':'')+'>'+(sd.thru?sd.pts+(sd.thru<18?'<span class="thru">thru '+sd.thru+'</span>':''):"\u2013")+'</td>'}).join("")+'</tr>';
   });
   h+='</tbody></table></div></div><p class="note">Day 1 is the stock quota. Days 2 and 3 are the stock quota plus half of the player\u2019s plus or minus from the earlier days, and show once the prior day is complete. The green cells mark each day\u2019s leader on the adjusted quota. This is a separate pool that decides the $100 daily winner. It does not change the quota used in the standings above. Points are the quota points earned that day.</p>';
-  h+='</section><section><h2>Day 3 seeding</h2><div class="panel">';
+  h+='</section><section class="s3"><h2>Day 3 seeding</h2><div class="seg ghost" aria-hidden="true"><button tabindex="-1">Quota points</button></div><div class="panel seedp">';
   st.seed.forEach(function(r,i){var live=r.s[0].thru||r.s[1].thru;h+='<div class="seed'+(i===3?' cut':'')+'"><span class="sn">'+(i+1)+'</span><b>'+nmt(r.id)+'</b><span class="tag">'+(i<4?'Championship':'Consolation')+'</span><span class="sv '+cls(r.k)+'">'+(live?fpm(r.k):"\u2013")+'</span></div>'});
   h+='</div><p class="note">Seeded on the 36-hole total after days 1 and 2. The top four play the last tee time on day 3.</p>';
-  h+='<h2>Day 4, better ball at the Phoenician</h2>'+vTeamsTable();
+  h+='</section><section class="s4"><h2>Day 4, better ball at the Phoenician</h2>'+vTeamsTable();
   return h+'</section></div>';
 }
 function vHistory(){
@@ -671,8 +684,8 @@ function vMoney(){
 }
 
 /* ---------- render ---------- */
-var TITLES={history:"History",board:"Team Standings",enter:"Digital Scoresheet",cards:"Scorecards",money:"Money",plan:"Itinerary"};
-var TABS=[["board","Board"],["cards","Cards"],["money","Money"],["history","History"],["plan","Itinerary"]];
+var TITLES={history:"History",board:"Leaderboard",enter:"Digital Scoresheet",cards:"Scorecards",money:"Winnings",plan:"Itinerary"};
+var TABS=[["board","Leaderboard"],["cards","Scorecards"],["money","Winnings"],["history","History"],["plan","Itinerary"]];
 function vPlan(){
   var h='<h2>Golf for the 4th annual TTB</h2><div class="itin">';
   ITIN.forEach(function(x){
