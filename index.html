@@ -5,7 +5,7 @@
 <title>TTB '27 Tournament</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17365d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 38%27%3E%3Crect width=%2726%27 height=%2738%27 rx=%274%27 fill=%27%2317365d%27/%3E%3Crect x=%2712%27 y=%273%27 width=%272%27 height=%2732%27 fill=%27%23fff%27/%3E%3Cpath d=%27M14 3l11 5.5L14 14z%27 fill=%27%23c8962e%27/%3E%3C/svg%3E">
+<link rel="icon" id="favicon" type="image/jpeg" href="TTB_Logo.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -45,6 +45,8 @@ button,select,input{font:inherit;color:inherit}
 .wrap{--gut:clamp(14px,4vw,48px);max-width:1360px;margin:0 auto;padding:0 var(--gut) 56px}
 header.top{background:var(--hdr);color:#fff;margin:0 calc(var(--gut)*-1) 22px;padding:22px var(--gut) 0;border-bottom:3px solid var(--pencil);box-shadow:0 0 0 100vmax var(--hdr);clip-path:inset(0 -100vmax)}
 header.top .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:88px;width:auto;flex:none;filter:invert(1);mix-blend-mode:screen}
 .kicker{font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
 h1{font:700 34px/1.05 var(--serif);margin:8px 0 0;letter-spacing:.01em}
 .hr{display:flex;align-items:center;gap:12px}
@@ -69,13 +71,16 @@ td.l,th.l{text-align:left}
 .board td.pl{font:700 24px var(--serif);text-align:left;text-transform:uppercase;letter-spacing:.01em}
 .board td.tot{font:700 22px var(--serif)}
 .board tr.lead td{background:color-mix(in srgb,var(--pencil) 16%,var(--card))}
-.board td.win{background:color-mix(in srgb,#2e9e5b 30%,var(--card));font-weight:700}
+.board td.win,td.win{background:color-mix(in srgb,#2e9e5b 30%,var(--card));font-weight:700}
 .board th.dg,.board td.dg{border-left:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
 .board thead tr.sub th{padding-top:2px;font-size:10px}
 .board th[colspan]{border-bottom:1px solid var(--line)}
 .ghost{display:none}
 .seedp{display:flex;flex-direction:column}
 .seedp .seed{flex:1}
+.holo{display:inline-flex;width:1.15em;height:1.15em;animation:holohue 4s linear infinite}
+@keyframes holohue{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.holo{animation:none}}
 .trs{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-.1em;font-size:.72em}
 .tr{display:inline-flex;width:1em;height:1em}
 .tr.half{width:.5em;overflow:hidden}
@@ -289,7 +294,7 @@ tr.trow td{background:color-mix(in srgb,var(--pencil) 14%,var(--card));font-weig
 <div class="wrap">
   <header class="top">
     <div class="row">
-      <div><div class="kicker">TTB Arizona · 4th annual</div><h1 id="ttl">Standings</h1></div>
+      <div class="brand"><img class="logo" src="TTB_Logo.jpeg" alt="TTB Arizona" width="113" height="88"><div><div class="kicker">TTB Arizona · 4th annual</div><h1 id="ttl">Standings</h1></div></div>
       <div class="hr"><span class="pill" id="sync"><i></i>Connecting</span>
       <button class="flagbtn" id="flagbtn" data-act="flag" aria-label="Scorekeeper entry"><svg class="flag" viewBox="0 0 26 38" aria-hidden="true"><rect x="12" y="3" width="2" height="32" fill="#fff"/><path d="M14 3l11 5.5L14 14z" fill="#c8962e"/><ellipse cx="13" cy="35.5" rx="7" ry="2" fill="#c8962e"/></svg></button></div>
     </div>
@@ -308,10 +313,14 @@ var NAMES={};
 var ITIN=[];
 function nm(i){return NAMES[i]||i}
 var TROPHIES={PM:1.5,BB:1,DR:1};
+var HOLO={DF:1};
+var RSVG='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><circle cx="12" cy="15.5" r="5.6" fill="none" stroke="#0f2a4a" stroke-width="3.6"/><circle cx="12" cy="15.5" r="5.6" fill="none" stroke="url(#holoG)" stroke-width="2.2"/><path d="M8 5.2L10 2h4l2 3.2L12 10z" fill="url(#holoG)" stroke="#0f2a4a" stroke-width="1.1" stroke-linejoin="round"/><path d="M8 5.2h8M10 2l2 8M14 2l-2 8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".7"/></svg>';
+document.body.insertAdjacentHTML("afterbegin",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="holoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fd2"/><stop offset=".25" stop-color="#b57bff"/><stop offset=".5" stop-color="#5fd7ff"/><stop offset=".75" stop-color="#5ff0b0"/><stop offset="1" stop-color="#fff08a"/></linearGradient></defs></svg>');
 var TSVG='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#e0a82e" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#8a5a00" stroke-width="1.5" stroke-linecap="round"/><path d="M12 13v4M10 17h4v4h-4zM8 21h8" fill="#e0a82e" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 function trophies(i){
-  var n=TROPHIES[i]||0;if(!n)return "";
-  var h='<span class="trs" title="'+n+' tournament title'+(n===1?'':'s')+'" role="img" aria-label="'+n+' trophies">';
+  var n=TROPHIES[i]||0,ring=HOLO[i]?'<span class="holo" title="Championship ring" role="img" aria-label="Championship ring">'+RSVG+'</span>':'';
+  if(!n)return ring?'<span class="trs">'+ring+'</span>':"";
+  var h='<span class="trs" title="'+n+' tournament title'+(n===1?'':'s')+'" role="img" aria-label="'+n+' trophies">'+ring;
   for(var k=0;k<Math.floor(n);k++)h+='<span class="tr">'+TSVG+'</span>';
   if(n%1)h+='<span class="tr half">'+TSVG+'</span>';
   return h+'</span>';
@@ -360,11 +369,12 @@ try{code=sessionStorage.getItem("az8-code")||"";ui.unlocked=!!code}catch(e){}
 var ready=false,dirty=false,writing=false,syncMode="connecting";
 var viewCode="",authed=false;
 try{viewCode=localStorage.getItem(VKEY)||""}catch(e){}
+var LODGE=null,privFresh=false,lastPriv="";
 function applyPriv(str){
   try{
     var p=typeof str==="string"?JSON.parse(str):str;
     if(!p||!Array.isArray(p.itin)||!p.itin.length||!p.names)return false;
-    ITIN=p.itin;NAMES=p.names;
+    ITIN=p.itin;NAMES=p.names;LODGE=p.lodging||null;
     try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}
     authed=true;return true;
   }catch(e){return false}
@@ -488,10 +498,11 @@ function vTeamsTable(){
   var h='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table><thead><tr><th class="l">Team</th><th>Front</th><th>Back</th><th>Net</th><th>To par</th><th>Gross</th></tr></thead><tbody>';
   var rows=[0,1,2,3].map(function(t){return {t:t,s:teamStat(t)}});
   rows.sort(function(a,b){if(a.s.ok!==b.s.ok)return a.s.ok?-1:1;return (a.s.thru?a.s.pm:99)-(b.s.thru?b.s.pm:99)});
+  var best=null;rows.forEach(function(r){if(r.s.ok&&r.s.thru&&(best===null||r.s.pm<best))best=r.s.pm});
   rows.forEach(function(r){
-    var tm=state.teams[r.t],s=r.s;
-    h+='<tr><td class="l"><b>'+TEAMS[r.t]+'</b><span class="thru" style="font-size:13px">'+(s.ok?nm(tm[0])+" + "+nm(tm[1]):"Teams not set")+(s.thru&&s.thru<18?", thru "+s.thru:"")+'</span></td>';
-    if(s.ok&&s.thru)h+='<td>'+s.f+'</td><td>'+s.b+'</td><td><b>'+s.net+'</b></td><td class="'+cls(s.pm)+'">'+fpm(s.pm)+'</td><td>'+s.gross+'</td>';
+    var tm=state.teams[r.t],s=r.s,wc=(best!==null&&s.ok&&s.thru&&s.pm===best)?' win':'';
+    h+='<tr><td class="l'+wc+'"><b>'+TEAMS[r.t]+'</b><span class="thru" style="font-size:13px">'+(s.ok?nm(tm[0])+" + "+nm(tm[1]):"Teams not set")+(s.thru&&s.thru<18?", thru "+s.thru:"")+'</span></td>';
+    if(s.ok&&s.thru)h+='<td class="'+wc.trim()+'">'+s.f+'</td><td class="'+wc.trim()+'">'+s.b+'</td><td class="'+wc.trim()+'"><b>'+s.net+'</b></td><td class="'+(cls(s.pm)+wc).trim()+'">'+fpm(s.pm)+'</td><td class="'+wc.trim()+'">'+s.gross+'</td>';
     else h+='<td class="mute">\u2013</td><td class="mute">\u2013</td><td class="mute">\u2013</td><td class="mute">\u2013</td><td class="mute">\u2013</td>';
     h+='</tr>';
   });
@@ -662,7 +673,7 @@ function vMoney(){
   var m=money(),h='<h2>Prize pool, $2,400</h2><div class="panel"><div class="scroll" style="border:0;margin:0"><table><thead><tr><th class="l">Overall quota</th><th class="l">Leader</th><th>Pays</th></tr></thead><tbody>';
   [1,2,3].forEach(function(n){
     var r=m.st.rows[n-1],live=r.s.some(function(s){return s.thru});
-    h+='<tr><td class="l">'+(n===1?"1st":n===2?"2nd":"3rd")+'</td><td class="l"><b>'+(live?nm(r.id):"TBD")+'</b></td><td>$'+({1:700,2:500,3:300})[n]+'</td></tr>';
+    h+='<tr><td class="l">'+(n===1?"1st":n===2?"2nd":"3rd")+'</td><td class="l"><b>'+(live?nm(r.id):"TBD")+'</b></td><td>'+(n===1?"Ring + ":"")+'$'+({1:700,2:500,3:300})[n]+'</td></tr>';
   });
   h+='</tbody></table></div></div>';
   h+='<h2>Daily contests</h2><div class="panel"><div class="scroll" style="border:0;margin:0"><table><thead><tr><th class="l">Contest</th><th>Day 1</th><th>Day 2</th><th>Day 3</th></tr></thead><tbody>';
@@ -679,7 +690,7 @@ function vMoney(){
     h+='<tr><td class="l"><b>'+nm(p)+'</b></td><td>'+x.o+'</td><td>'+x.q+'</td><td>'+x.ld+'</td><td>'+x.cp+'</td><td class="money">'+w+'</td><td class="'+(n<0?"neg":"")+'">'+(n<0?"\u2212":n>0?"+":"")+Math.abs(n)+'</td></tr>';
   });
   h+='<tr><td class="l"><b>Total</b></td><td>'+tot.o+'</td><td>'+tot.q+'</td><td>'+tot.ld+'</td><td>'+tot.cp+'</td><td class="money">'+tot.w+'</td><td></td></tr>';
-  h+='</tbody></table></div></div><p class="note">Net is winnings less the $300 buy-in. Standings pay out live, so amounts move until the rounds are final.</p>';
+  h+='</tbody></table></div></div><p class="note">Net is winnings less the $300 three-day buy-in. The other $100 of the $400 each player owes goes to the day 4 pool and is not counted here. Standings pay out live, so amounts move until the rounds are final.</p>';
   return h;
 }
 
@@ -687,7 +698,9 @@ function vMoney(){
 var TITLES={history:"History",board:"Leaderboard",enter:"Digital Scoresheet",cards:"Scorecards",money:"Winnings",plan:"Itinerary"};
 var TABS=[["board","Leaderboard"],["cards","Scorecards"],["money","Winnings"],["history","History"],["plan","Itinerary"]];
 function vPlan(){
-  var h='<h2>Golf for the 4th annual TTB</h2><div class="itin">';
+  var h='<h2>Golf for the 4th annual TTB</h2>';
+  if(LODGE&&LODGE.addr)h+='<div class="info lodge"><div class="eyebrow">Where we\u2019re staying</div><div class="cn" style="font-size:28px;margin:6px 0 4px">'+LODGE.name+'</div><div class="addr">'+LODGE.addr+'</div><a class="lnk" style="display:inline-block;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(LODGE.addr)+'" target="_blank" rel="noopener noreferrer">Directions</a></div>';
+  h+='<div class="itin">';
   ITIN.forEach(function(x){
     h+='<article class="day"><div class="date"><span class="dow">'+x.w+'</span><span class="num">'+x.n+'</span></div><div class="dbody">';
     if(x.round){
@@ -778,13 +791,19 @@ function takeState(r){
 function pull(){
   if(!viewCode)return;
   var before=syncMode,wasAuthed=authed;
-  api({action:"read",hasPriv:authed}).then(function(r){
+  var needPriv=!authed||!privFresh;
+  api({action:"read",hasPriv:!needPriv}).then(function(r){
     if(r&&r.error==="bad_view"){clearView();toast("Group code changed. Enter it again.");render();return}
     if(!r||!r.ok)throw new Error("bad");
-    if(!authed&&!applyPriv(r.priv))throw new Error("no private data");
+    var privChanged=false;
+    if(needPriv){
+      var ok=applyPriv(r.priv);
+      if(!ok&&!authed)throw new Error("no private data");
+      if(ok){privFresh=true;privChanged=r.priv!==lastPriv;lastPriv=r.priv}
+    }
     var changed=takeState(r);
     ready=true;if(syncMode!=="retry")syncMode="live";
-    if(changed||syncMode!==before||wasAuthed!==authed)render();
+    if(changed||privChanged||syncMode!==before||wasAuthed!==authed)render();
   }).catch(function(){
     if(syncMode!=="retry")syncMode="offline";
     if(syncMode!==before)render();
@@ -797,7 +816,7 @@ function tryView(){
   api({action:"read",view:v,hasPriv:false}).then(function(r){
     if(r&&r.ok){
       if(!applyPriv(r.priv)){toast("Setup incomplete: the Private tab in the Sheet is empty");render();return}
-      viewCode=v;try{localStorage.setItem(VKEY,v)}catch(e){}
+      privFresh=true;lastPriv=r.priv;viewCode=v;try{localStorage.setItem(VKEY,v)}catch(e){}
       takeState(r);ready=true;syncMode="live";render();
     }else{toast("Wrong code");render()}
   }).catch(function(){toast("Can\u2019t reach the server");render()});
@@ -866,7 +885,20 @@ document.addEventListener("change",function(e){
   if(a==="contest"){state.c[el.dataset.d][el.dataset.f]=el.value;commit()}
   if(a==="team"){state.teams[+el.dataset.t][+el.dataset.k]=el.value;commit()}
 });
+(function(){
+  var im=new Image();
+  im.onload=function(){
+    try{
+      var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,128,128);
+      var sx=236,sy=172,sw=124,sh=246,sc=Math.min(112/sw,112/sh);
+      x.drawImage(im,sx,sy,sw,sh,(128-sw*sc)/2,(128-sh*sc)/2,sw*sc,sh*sc);
+      var l=document.getElementById("favicon");l.type="image/png";l.href=c.toDataURL("image/png");
+    }catch(e){}
+  };
+  im.src="TTB_Logo.jpeg";
+})();
 render();
 </script>
 </body>
-</html>
+</html>s
