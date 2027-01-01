@@ -289,6 +289,10 @@ tr.trow td{background:color-mix(in srgb,var(--pencil) 14%,var(--card));font-weig
 .hn.long{font-size:21px;min-width:0}
 .rta{width:100%;min-height:96px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:500 16px/1.35 var(--sans);resize:vertical}
 .btn:disabled{opacity:.45;cursor:default}
+.pcgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:640px){.pcgrid{grid-template-columns:1fr 1fr}}
+.pcn{font-size:22px;margin:0 0 6px}
+.pcf{margin:0;font-size:15px;line-height:1.45;color:var(--mute)}
 .recaps{display:grid;gap:12px}
 .recap .cn{font-size:28px;margin:6px 0 10px}
 .recap .blurb{margin:0 0 10px}
@@ -305,6 +309,11 @@ tr.trow td{background:color-mix(in srgb,var(--pencil) 14%,var(--card));font-weig
 .bkr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 2px;border-top:1px dotted #4a3b29}
 .bkr span{font:700 20px var(--serif);text-transform:uppercase}
 .bkr em{font:700 22px var(--serif);font-style:normal;color:#e0b050;min-width:64px;text-align:right}
+.bksub{font:600 14px var(--sans);color:#b7a88c;margin:-2px 0 8px}
+.bkpoll{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#b7a88c;margin:0 0 6px}
+button.bkr{width:100%;background:transparent;border:0;border-top:1px dotted #4a3b29;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+button.bkr:hover{background:rgba(224,176,80,.07)}
+button.bkr.mine span::before{content:"\2713  ";color:#e0b050}
 .bkr.fav{background:rgba(224,176,80,.1)}
 .bkr.fav span::after{content:"FAV";font:700 10px var(--sans);letter-spacing:.1em;margin-left:8px;padding:2px 6px;border-radius:99px;border:1px solid #e0b050;color:#e0b050;vertical-align:3px}
 .bknav{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 10px}
@@ -344,6 +353,7 @@ var NAMES={};
 var ITIN=[];
 var ODDS=[];
 var RECAPS=[];
+var PASTCOURSES=[];
 function nm(i){return NAMES[i]||i}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var TROPHIES={PM:1.5,BB:1,DR:1};
@@ -408,7 +418,7 @@ function applyPriv(str){
   try{
     var p=typeof str==="string"?JSON.parse(str):str;
     if(!p||!Array.isArray(p.itin)||!p.itin.length||!p.names)return false;
-    ITIN=p.itin;NAMES=p.names;LODGE=p.lodging||null;ODDS=Array.isArray(p.odds)?p.odds:[];RECAPS=Array.isArray(p.recaps)?p.recaps:[];
+    ITIN=p.itin;NAMES=p.names;LODGE=p.lodging||null;ODDS=Array.isArray(p.odds)?p.odds:[];RECAPS=Array.isArray(p.recaps)?p.recaps:[];PASTCOURSES=Array.isArray(p.pastcourses)?p.pastcourses:[];
     try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}
     authed=true;return true;
   }catch(e){return false}
@@ -528,17 +538,48 @@ function vBoard(){
 /* ---------- The Book (joke odds) ---------- */
 /* Lines come from the Private JSON "odds" key when present, else these defaults. */
 var DEFAULT_ODDS=[
- {id:"sleeve",day:"d1",title:"First to reload another sleeve of balls",opts:[["CL","24%"],["DF","17%"],["PM","15%"],["CA","13%"],["PA","11%"],["DR","9%"],["BH","7%"],["BB","4%"]]},
- {id:"monkey",day:"d1",title:"The Monkey: who three-putts the 18th",opts:[["CL","21%"],["DF","12%"],["PM","16%"],["CA","10%"],["PA","14%"],["DR","8%"],["BH","11%"],["BB","8%"]]},
- {id:"q-bb-miss",day:"d1",title:"BB misses his quota",opts:[["Yes","38%"],["No","62%"]]}
+ {id:"monkey",day:"d1",poll:true,title:"MONKEY \ud83c\udf4c",opts:[["CL",""],["DF",""],["PM",""],["CA",""],["PA",""],["DR",""],["BH",""],["BB",""]]},
+ {id:"winner",title:"Pre tournament odds",opts:[["CL","36%"],["DF","12%"],["PM","11%"],["CA","10%"],["PA","9%"],["DR","8%"],["BH","8%"],["BB","6%"]]}
 ];
 function oddsList(){return (ODDS.length?ODDS:DEFAULT_ODDS).filter(function(L){return L&&L.title&&Array.isArray(L.opts)&&L.opts.length})}
-function favIdx(L){var b=-1,bi=0;L.opts.forEach(function(o,i){var p=parseFloat(o[1]);if(p>b){b=p;bi=i}});return bi}
+/* Polls: votes live in the Sheet (Votes tab) and arrive with each read. */
+var VOTES={},MYVOTE={},voting=0,VOTER="v"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+try{var sv=localStorage.getItem("az8-voter");if(sv)VOTER=sv;else localStorage.setItem("az8-voter",VOTER);MYVOTE=JSON.parse(localStorage.getItem("az8-myvote")||"{}")||{}}catch(e){}
+function saveMine(){try{localStorage.setItem("az8-myvote",JSON.stringify(MYVOTE))}catch(e){}}
+/* Implied chance from a "34%" or moneyline ("+120", "-150") string; the highest is the favorite. */
+function impl(v){
+  var t=String(v).trim(),n=parseFloat(t.replace("+",""));
+  if(isNaN(n))return 0;
+  if(t.slice(-1)==="%")return n;
+  return n>0?100*100/(n+100):100*-n/(-n+100);
+}
+function pollCount(L,o){return (VOTES[L.id]||{})[String(o[0])]||0}
+function pollTotal(L){var t=0;L.opts.forEach(function(o){t+=pollCount(L,o)});return t}
+function favIdx(L){
+  var b=-1,bi=0;
+  if(L.poll){if(!pollTotal(L))return -1;L.opts.forEach(function(o,i){var c=pollCount(L,o);if(c>b){b=c;bi=i}});return bi}
+  L.opts.forEach(function(o,i){var p=impl(o[1]);if(p>b){b=p;bi=i}});return bi;
+}
+function optShow(L,o){if(!L.poll)return o[1];var t=pollTotal(L);return (t?Math.round(100*pollCount(L,o)/t):0)+"%"}
+function refreshBook(){var el=$("bookcard");if(el&&oddsList().length)el.innerHTML=bookCard(ui.bookIdx||0)}
+function takeVotes(r){
+  if(voting||!r||!r.votes)return false;
+  if(JSON.stringify(r.votes)===JSON.stringify(VOTES))return false;
+  VOTES=r.votes;return true;
+}
 function optName(o){var t=String(o[0]);return esc(IDS.indexOf(t)>-1?nm(t):t)}
 function bookCard(i){
   var ls=oddsList(),L=ls[i],f=favIdx(L);
-  var h='<div class="bkt"><span><i></i>Live odds</span><span>'+(L.day&&META[L.day]?esc(META[L.day].n)+' \u00b7 ':'')+(i+1)+' of '+ls.length+'</span></div><h3 class="bkq">'+esc(L.title)+'</h3>';
-  L.opts.forEach(function(o,k){h+='<div class="bkr'+(k===f?' fav':'')+'"><span>'+optName(o)+'</span><em>'+esc(o[1])+'</em></div>'});
+  var h='<div class="bkt"><span><i></i>Live odds</span><span>'+(L.day&&META[L.day]?esc(META[L.day].n)+' \u00b7 ':'')+(i+1)+' of '+ls.length+'</span></div><h3 class="bkq">'+esc(L.title)+'</h3>'+(L.sub?'<div class="bksub">'+esc(L.sub)+'</div>':'');
+  if(L.poll){
+    var mine=MYVOTE[L.id],t=pollTotal(L);
+    h+='<div class="bkpoll">Poll \u00b7 '+t+' vote'+(t===1?'':'s')+' \u00b7 '+(mine?'tap a name to change your pick':'tap a name to vote')+'</div>';
+  }
+  L.opts.forEach(function(o,k){
+    var cl='bkr'+(k===f?' fav':'');
+    if(L.poll)h+='<button class="'+cl+' vote'+(MYVOTE[L.id]===String(o[0])?' mine':'')+'" data-act="vote" data-p="'+esc(L.id)+'" data-o="'+esc(o[0])+'"><span>'+optName(o)+'</span><em>'+optShow(L,o)+'</em></button>';
+    else h+='<div class="'+cl+'"><span>'+optName(o)+'</span><em>'+esc(o[1])+'</em></div>';
+  });
   return h;
 }
 function bookDots(i){return oddsList().map(function(x,k){return '<b'+(k===i?' class="on"':'')+'></b>'}).join("")}
@@ -547,7 +588,7 @@ function vBook(){
   if(!ls.length)return "";
   ui.bookIdx=((ui.bookIdx||0)%ls.length+ls.length)%ls.length;
   var tk="";
-  ls.forEach(function(L){var o=L.opts[favIdx(L)];tk+='<span>'+esc(L.title)+' \u2014 fav: '+optName(o)+'<em>'+esc(o[1])+'</em></span>'});
+  ls.forEach(function(L){var f=favIdx(L);if(f<0){tk+='<span>'+esc(L.title)+' \u2014 vote now</span>';return}var o=L.opts[f];tk+='<span>'+esc(L.title)+' \u2014 '+(L.poll?'leader':'fav')+': '+optName(o)+'<em>'+esc(optShow(L,o))+'</em></span>'});
   return '<section class="book-sec"><h2>The Oddsmakers\u2019 Corner</h2>'+
    '<div class="bkboard"><div class="bkstage"><div id="bookcard">'+bookCard(ui.bookIdx)+'</div></div>'+
    '<div class="bknav"><button data-act="bk" data-d="-1" aria-label="Previous line">\u2039</button><div class="bkdots" id="bkdots">'+bookDots(ui.bookIdx)+'</div><button data-act="bk" data-d="1" aria-label="Next line">\u203a</button></div>'+
@@ -607,15 +648,45 @@ function vRecap(){
     (ui.rfallback?'<label class="note" for="rfb" style="display:block;margin:12px 0 6px">Copy by hand</label><textarea class="rta" id="rfb" readonly rows="8">'+esc(ui.rfallback)+'</textarea>':'')+
     '</div>';
 }
+/* Past courses: Private JSON "pastcourses" ([{year,name,fact}]) replaces these defaults. */
+var DEFAULT_PAST=[
+ {year:"2025",name:"The Phoenician",fact:"Resort golf at the foot of Camelback Mountain, rebuilt into a single 18 by Phil Smith in 2018, with Arizona\u2019s only sand island green."},
+ {year:"2025",name:"The Boulders, South",fact:"A Jay Morrish design from the 1980s, routed through giant granite boulders in Carefree."},
+ {year:"2025",name:"Troon North",fact:"Desert golf in the shadow of Pinnacle Peak, designed by Tom Weiskopf and Jay Morrish."},
+ {year:"2024",name:"Camelback, Ambiente",fact:"The links-style sister to Camelback\u2019s parkland-style Padre course."},
+ {year:"2024",name:"Grayhawk, Talon",fact:"A David Graham and Gary Panks design from 1994, running through Sonoran Desert washes."},
+ {year:"2024",name:"TPC Scottsdale, Stadium Course",fact:"Home of the WM Phoenix Open, with its famous stadium-style par 3 16th."},
+ {year:"2024",name:"We-Ko-Pa",fact:"Desert golf on Fort McDowell Yavapai Nation land, with Four Peaks on the skyline."}
+];
+function vPastCourses(){
+  var ls=(PASTCOURSES.length?PASTCOURSES:DEFAULT_PAST).filter(function(c){return c&&c.name&&c.year});
+  if(!ls.length)return "";
+  var yrs=[];ls.forEach(function(c){var y=String(c.year);if(yrs.indexOf(y)<0)yrs.push(y)});
+  yrs.sort().reverse();
+  var h='<h2>Past courses</h2>';
+  yrs.forEach(function(y){
+    h+='<div class="ghead"><h3>'+esc(y)+'</h3></div><div class="pcgrid">';
+    ls.filter(function(c){return String(c.year)===y}).forEach(function(c){
+      h+='<div class="panel"><h3 class="pcn">'+esc(c.name)+'</h3>'+(c.fact?'<p class="pcf">'+esc(c.fact)+'</p>':'')+'</div>';
+    });
+    h+='</div>';
+  });
+  return h+'<p class="src">Course notes are AI-written from public sources.</p>';
+}
+function recapCard(r){
+  var m=META[r.day],lab=r.year?String(r.year):(m?m.n+", "+m.c.split(",")[0]:"");
+  return '<article class="panel recap">'+(lab?'<div class="eyebrow">'+esc(lab)+'</div>':'')+(r.title?'<h3 class="cn">'+esc(r.title)+'</h3>':'')+
+    String(r.body).split(/\n\s*\n/).map(function(t){return '<p class="blurb">'+esc(t.trim())+'</p>'}).join("")+'</article>';
+}
 function vHistory(){
-  var h='<h2>This Year</h2>',rs=RECAPS.filter(function(r){return r&&typeof r==="object"&&r.body});
-  if(!rs.length)h+='<div class="panel"><p class="empty" style="margin:0">Day recaps show up here after each round.</p></div>';
-  else h+='<div class="recaps">'+rs.slice().reverse().map(function(r){
-    var m=META[r.day],lab=m?m.n+", "+m.c.split(",")[0]:"";
-    return '<article class="panel recap">'+(lab?'<div class="eyebrow">'+esc(lab)+'</div>':'')+(r.title?'<h3 class="cn">'+esc(r.title)+'</h3>':'')+
-      String(r.body).split(/\n\s*\n/).map(function(t){return '<p class="blurb">'+esc(t.trim())+'</p>'}).join("")+'</article>';
-  }).join("")+'</div>';
-  return h+'<h2>Past years</h2><div class="panel"><p class="empty" style="margin:0">Past champions, records and trophy counts are coming soon.</p></div>';
+  var rs=RECAPS.filter(function(r){return r&&typeof r==="object"&&r.body}).reverse();
+  var cur=rs.filter(function(r){return !r.year}),past=rs.filter(function(r){return r.year});
+  past.sort(function(a,b){return String(b.year)<String(a.year)?-1:String(b.year)>String(a.year)?1:0});
+  var h='<h2>This Year</h2>';
+  h+=cur.length?'<div class="recaps">'+cur.map(recapCard).join("")+'</div>':'<div class="panel"><p class="empty" style="margin:0">Day recaps show up here after each round.</p></div>';
+  h+='<h2>Past years</h2>';
+  h+=past.length?'<div class="recaps">'+past.map(recapCard).join("")+'</div>':'<div class="panel"><p class="empty" style="margin:0">Past champions, records and trophy counts are coming soon.</p></div>';
+  return h+vPastCourses();
 }
 function vTeamsTable(){
   var h='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table><thead><tr><th class="l">Team</th><th>Front</th><th>Back</th><th>Net</th><th>To par</th><th>Gross</th></tr></thead><tbody>';
@@ -823,7 +894,7 @@ var TITLES={history:"History",board:"Leaderboard",enter:"Digital Scoresheet",car
 var TABS=[["board","Leaderboard"],["cards","Scorecards"],["money","Winnings"],["history","History"],["plan","Itinerary"]];
 function vPlan(){
   var h='<h2>Golf for the 4th annual TTB</h2>';
-  if(LODGE&&LODGE.addr)h+='<div class="info lodge"><div class="eyebrow">Where we\u2019re staying</div><div class="cn" style="font-size:28px;margin:6px 0 4px">'+LODGE.name+'</div><div class="addr">'+LODGE.addr+'</div><a class="lnk" style="display:inline-block;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(LODGE.addr)+'" target="_blank" rel="noopener noreferrer">Directions</a></div>';
+  if(LODGE&&LODGE.addr)h+='<div class="info lodge"><div class="cn" style="font-size:28px;margin:6px 0 4px">'+LODGE.name+'</div><div class="addr">'+LODGE.addr+'</div><a class="lnk" style="display:inline-block;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(LODGE.addr)+'" target="_blank" rel="noopener noreferrer">Directions</a></div>';
   h+='<div class="itin">';
   ITIN.forEach(function(x){
     h+='<article class="day"><div class="date"><span class="dow">'+x.w+'</span><span class="num">'+x.n+'</span></div><div class="dbody">';
@@ -903,7 +974,7 @@ function flush(){
   }).catch(function(){writing=false;retry()});
 }
 function clearView(){
-  viewCode="";authed=false;ITIN=[];ODDS=[];RECAPS=[];NAMES={};code="";ui.unlocked=false;ui.tab="board";
+  viewCode="";authed=false;ITIN=[];ODDS=[];RECAPS=[];PASTCOURSES=[];NAMES={};code="";ui.unlocked=false;ui.tab="board";
   try{localStorage.removeItem(VKEY);localStorage.removeItem(PKEY);sessionStorage.removeItem("az8-code")}catch(e){}
 }
 function takeState(r){
@@ -928,6 +999,7 @@ function pull(){
       if(ok){privFresh=true;privChanged=r.priv!==lastPriv;lastPriv=r.priv}
     }
     var changed=takeState(r);
+    if(takeVotes(r))refreshBook();
     ready=true;if(syncMode!=="retry")syncMode="live";
     if(changed||privChanged||syncMode!==before||wasAuthed!==authed)render();
   }).catch(function(){
@@ -943,7 +1015,7 @@ function tryView(){
     if(r&&r.ok){
       if(!applyPriv(r.priv)){toast("Setup incomplete: the Private tab in the Sheet is empty");render();return}
       privFresh=true;lastPriv=r.priv;viewCode=v;try{localStorage.setItem(VKEY,v)}catch(e){}
-      takeState(r);ready=true;syncMode="live";render();
+      takeState(r);takeVotes(r);ready=true;syncMode="live";render();
     }else{toast("Wrong code");render()}
   }).catch(function(){toast("Can\u2019t reach the server");render()});
 }
@@ -978,6 +1050,22 @@ document.addEventListener("click",function(e){
     var fb=function(){ui.rfallback=rp;render()};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(rp).then(function(){ui.rfallback="";toast("Prompt copied")}).catch(fb);
     else fb();
+    return;
+  }
+  if(act==="vote"){
+    var pid=el.dataset.p,opt=el.dataset.o,prev=MYVOTE[pid];
+    if(prev===opt)return;
+    var vs=VOTES[pid]=VOTES[pid]||{};
+    if(prev&&vs[prev]>0)vs[prev]--;
+    vs[opt]=(vs[opt]||0)+1;MYVOTE[pid]=opt;saveMine();bkLast=Date.now();refreshBook();
+    voting++;
+    api({action:"vote",poll:pid,voter:VOTER,option:opt}).then(function(r){
+      voting--;
+      if(r&&r.ok&&r.votes){VOTES=r.votes;refreshBook()}else throw new Error("bad");
+    }).catch(function(){
+      voting--;if(prev)MYVOTE[pid]=prev;else delete MYVOTE[pid];saveMine();
+      toast("Vote didn\u2019t save. Try again.");pull();refreshBook();
+    });
     return;
   }
   if(act==="bk"){bkLast=Date.now();setBook((ui.bookIdx||0)+ +el.dataset.d);return}
