@@ -294,6 +294,7 @@ tr.trow td{background:color-mix(in srgb,var(--pencil) 14%,var(--card));font-weig
 .pcn{font-size:22px;margin:0 0 6px}
 .pcf{margin:0;font-size:15px;line-height:1.45;color:var(--mute)}
 .recaps{display:grid;gap:12px}
+.histcol{max-width:720px;margin:0 auto}
 .recap .cn{font-size:28px;margin:6px 0 10px}
 .recap .blurb{margin:0 0 10px}
 .mgrid{display:block}
@@ -680,7 +681,7 @@ function vPastCourses(){
 function recapCard(r){
   var m=META[r.day],lab=r.year?String(r.year):(m?m.n+", "+m.c.split(",")[0]:"");
   return '<article class="panel recap">'+(lab?'<div class="eyebrow">'+esc(lab)+'</div>':'')+(r.title?'<h3 class="cn">'+esc(r.title)+'</h3>':'')+
-    String(r.body).split(/\n\s*\n/).map(function(t){return '<p class="blurb">'+esc(t.trim())+'</p>'}).join("")+'</article>';
+    '<div class="rbody">'+String(r.body).split(/\n\s*\n/).map(function(t){return '<p class="blurb">'+esc(t.trim())+'</p>'}).join("")+'</div></article>';
 }
 function vHistory(){
   var rs=RECAPS.filter(function(r){return r&&typeof r==="object"&&r.body}).reverse();
@@ -690,7 +691,7 @@ function vHistory(){
   h+=cur.length?'<div class="recaps">'+cur.map(recapCard).join("")+'</div>':'<div class="panel"><p class="empty" style="margin:0">Day recaps show up here after each round.</p></div>';
   h+='<h2>Past years</h2>';
   h+=past.length?'<div class="recaps">'+past.map(recapCard).join("")+'</div>':'<div class="panel"><p class="empty" style="margin:0">Past champions, records and trophy counts are coming soon.</p></div>';
-  return h+vPastCourses();
+  return '<div class="histcol">'+h+vPastCourses()+'</div>';
 }
 function vTeamsTable(){
   var h='<div class="panel" style="padding:0"><div class="scroll" style="border:0;margin:0"><table><thead><tr><th class="l">Team</th><th>Front</th><th>Back</th><th>Net</th><th>To par</th><th>Gross</th></tr></thead><tbody>';
